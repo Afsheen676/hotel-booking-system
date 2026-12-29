@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  .dash-wrap { max-width: 1200px; margin: 0 auto; }
+  .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .dash-header h1 { margin: 0; font-size: 26px; color: #111827; }
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 18px !important;
+  }
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  .kpi-card {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 10px !important;
+    padding: 14px 16px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .kpi-label { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #111827; }
+  .dash-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .search-bar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .search-bar input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .dash-table { width: 100%; border-collapse: collapse; }
+  .dash-table th, .dash-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 14px;
+  }
+  .dash-table th {
+    background: #f9fafb;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #4b5563;
+  }
+</style>
+
+<div class="dash-wrap">
+  <div class="dash-header">
+    <h1>Dashboard{% if hotel_name %} — {{ hotel_name }}{% endif %}</h1>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Rooms</div>
+      <div class="kpi-value">{{ kpis.total_rooms if kpis else total_rooms }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Available Rooms</div>
+      <div class="kpi-value">{{ kpis.available_rooms if kpis else available_rooms }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Occupied Rooms</div>
+      <div class="kpi-value">{{ kpis.occupied_rooms if kpis else occupied_rooms }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active Bookings</div>
+      <div class="kpi-value">{{ kpis.active_bookings if kpis else active_bookings }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Today Check-ins</div>
+      <div class="kpi-value">{{ kpis.today_checkins if kpis else today_checkins }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value">{{ kpis.total_revenue if kpis else total_revenue }}</div>
+    </div>
+  </div>
+
+  <div class="dash-card">
+    <form method="get" action="{{ url_for('dashboard') }}" class="search-bar">
+      <input
+        type="text"
+        name="q"
+        value="{{ q or '' }}"
+        placeholder="Search booking ID, room, room type, guest, or status..."
+      >
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if q %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Guest</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>{{ b.booking_id }}</td>
+          <td>{{ b.room_number or '-' }}</td>
+          <td>{{ b.room_type or '-' }}</td>
+          <td>{{ b.guest_name or '-' }}</td>
+          <td>{{ b.check_in or '-' }}</td>
+          <td>{{ b.check_out or '-' }}</td>
+          <td>{{ b.booking_status or '-' }}</td>
+          <td>{{ b.total_amount if b.total_amount is not none else '-' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">No reservations found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

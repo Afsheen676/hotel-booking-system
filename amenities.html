@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Amenities</h1>
+
+<form method="post" action="{{ url_for('assign_amenity') }}" class="form-row" style="margin-bottom: 16px;">
+  <select name="booking_id" required>
+    <option value="">-- Booking --</option>
+    {% for b in bookings or [] %}
+      {% set bid = b.booking_id if b.booking_id is not none else (b.id if b.id is not none else (b.BookingID if b.BookingID is not none else b.booking_id)) %}
+      {% if bid is not none %}
+        <option value="{{ bid }}">
+          #{{ bid }} — {{ b.guest_name or 'Guest' }}{% if b.status %} ({{ b.status }}){% endif %}
+        </option>
+      {% endif %}
+    {% endfor %}
+  </select>
+
+  <select name="amenity_id" required>
+    <option value="">-- Amenity --</option>
+    {% for a in amenities %}
+      {% set aid = a.amenity_id if a.amenity_id is not none else (a.id if a.id is not none else (a.AmenityID if a.AmenityID is not none else a.amenity_id)) %}
+      {% if aid is not none %}
+        <option value="{{ aid }}">
+          {{ a.amenity_name or a.name or 'Amenity' }}{% if a.price is not none %} ({{ a.price }}){% endif %}
+        </option>
+      {% endif %}
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="btn btn-primary">Attach Amenity</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Price</th>
+      <th>Bookings</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in amenities %}
+    <tr>
+      <td>{{ a.amenity_id }}</td>
+      <td>{{ a.amenity_name or "-" }}</td>
+      <td>{{ a.description or "-" }}</td>
+      <td>{{ a.price if a.price is not none else "-" }}</td>
+      <td>{{ a.booking_count if a.booking_count is defined else 0 }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No amenities found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Staff</h1>
+
+<form method="post" action="{{ url_for('add_staff') }}" class="form-row" style="margin-bottom: 16px;">
+  <input type="text" name="first_name" placeholder="First name" required>
+  <input type="text" name="last_name" placeholder="Last name" required>
+
+  {% if hotels %}
+    <select name="hotel_id">
+      {% for h in hotels %}
+        {% set hid = h.id if h.id is not none else (h.HotelID if h.HotelID is not none else h.hotel_id) %}
+        {% if hid is not none %}
+          <option value="{{ hid }}">{{ h.name or h.Name or 'Hotel' }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  {% endif %}
+
+  <select name="role">
+    <option value="Receptionist">Receptionist</option>
+    <option value="Housekeeping">Housekeeping</option>
+    <option value="Manager">Manager</option>
+    <option value="Admin">Admin</option>
+  </select>
+
+  <select name="shift">
+    <option value="Morning">Morning</option>
+    <option value="Evening">Evening</option>
+    <option value="Night">Night</option>
+  </select>
+
+  <input type="text" name="phone" placeholder="Phone">
+  <input type="email" name="email" placeholder="Email">
+  <button type="submit" class="btn btn-primary">Add Staff</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Hotel</th>
+      <th>Role</th>
+      <th>Shift</th>
+      <th>Phone</th>
+      <th>Email</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in staff_members %}
+    <tr>
+      <td>{{ s.staff_id }}</td>
+      <td>{{ s.full_name or "-" }}</td>
+      <td>{{ s.hotel_name or s.hotel_id or "-" }}</td>
+      <td>{{ s.role or "-" }}</td>
+      <td>{{ s.shift or "-" }}</td>
+      <td>{{ s.phone or "-" }}</td>
+      <td>{{ s.email or "-" }}</td>
+      <td>
+        {% set sid = s.staff_id if s.staff_id is not none else (s.id if s.id is not none else (s.StaffID if s.StaffID is not none else s.staff_id)) %}
+        {% set sstatus = (s.status or s.employment_status or '')|lower %}
+        {% if sid is not none and sstatus != 'fired' %}
+          <form method="post" action="{{ url_for('fire_staff', staff_id=sid) }}" style="display:inline;"
+                onsubmit="return confirm('Mark staff #{{ sid }} as fired?');">
+            <button type="submit" class="btn btn-sm">Fire</button>
+          </form>
+        {% elif sstatus == 'fired' %}
+          Fired
+        {% else %}
+          -
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No staff records found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

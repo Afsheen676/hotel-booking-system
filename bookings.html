@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Bookings</h1>
+</div>
+
+<div class="card">
+  <form method="post" action="{{ url_for('bookings') }}" class="form-row">
+    <select name="room_id" required>
+      <option value="">-- Room --</option>
+      {% for r in rooms %}
+        <option value="{{ r.id }}">{{ r.room_number }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="guest_id" required>
+      <option value="">-- Guest --</option>
+      {% for g in guests %}
+        <option value="{{ g.id }}">{{ g.full_name }}</option>
+      {% endfor %}
+    </select>
+
+    <input type="date" name="check_in" required>
+    <input type="date" name="check_out" required>
+
+    <button type="submit" class="btn btn-primary">Create Booking</button>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Room</th>
+        <th>Guest</th>
+        <th>Check-in</th>
+        <th>Check-out</th>
+        <th>Booking Status</th>
+        <th>Room Status</th>
+        <th>Total</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.booking_id }}</td>
+        <td>{{ b.room_number or '-' }}</td>
+        <td>{{ b.guest_name or '-' }}</td>
+        <td>{{ b.check_in or '-' }}</td>
+        <td>{{ b.check_out or '-' }}</td>
+        <td>{{ b.status or '-' }}</td>
+        <td>{{ b.room_status or '-' }}</td>
+        <td>{{ b.total_amount if b.total_amount is not none else '-' }}</td>
+        <td>
+          {% set bstatus = (b.status or '')|lower %}
+          {% set bid = b.booking_id if b.booking_id is not none else (b.id if b.id is not none else (b.BookingID if b.BookingID is not none else b.booking_id)) %}
+          {% if bstatus not in ('cancelled', 'checked-out') and bid is not none %}
+          <form method="post" action="{{ url_for('cancel_booking', booking_id=bid) }}" style="display:inline;"
+                onsubmit="return confirm('Cancel booking #{{ bid }}?');">
+            <button type="submit" class="btn btn-sm">Cancel</button>
+          </form>
+          {% else %}
+          -
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="9">No bookings found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
